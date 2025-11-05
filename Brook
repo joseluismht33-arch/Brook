@@ -1,0 +1,131 @@
+-- Brookhaven Auto Script v2.0 com melhorias
+
+-- Configurações e variáveis
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+
+-- Definir locais e objetos (modificar conforme necessidade)
+local vehicleTypes = {"Carro", "Bike", "Van"} -- Tipos de veículos para spawnar
+local houseTypes = {"House1", "House2", "House3"} -- Tipos de casas para spawnar
+local teleportDestination = Vector3.new(10, 0, 10) -- Ponto de teleportação inicial
+local vehicleSpawnLocation = Vector3.new(50, 0, 50)
+local houseSpawnLocation = Vector3.new(100, 0, 100)
+
+-- Função para criar um menu de GUI
+local function createGUI()
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Parent = player.PlayerGui
+
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(0, 300, 0, 400)
+    frame.Position = UDim2.new(0.5, -150, 0.5, -200)
+    frame.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    frame.Parent = ScreenGui
+
+    -- Título do Menu
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1, 0, 0, 40)
+    title.Text = "Brookhaven Auto Script"
+    title.TextColor3 = Color3.fromRGB(255, 255, 255)
+    title.BackgroundTransparency = 1
+    title.Parent = frame
+
+    -- Botões de funcionalidade
+    local buttonTeleport = Instance.new("TextButton")
+    buttonTeleport.Size = UDim2.new(0, 250, 0, 40)
+    buttonTeleport.Position = UDim2.new(0, 25, 0, 60)
+    buttonTeleport.Text = "Teleportar para Destino"
+    buttonTeleport.MouseButton1Click:Connect(function()
+        teleportPlayer(teleportDestination)
+    end)
+    buttonTeleport.Parent = frame
+
+    local buttonSpawnVehicle = Instance.new("TextButton")
+    buttonSpawnVehicle.Size = UDim2.new(0, 250, 0, 40)
+    buttonSpawnVehicle.Position = UDim2.new(0, 25, 0, 120)
+    buttonSpawnVehicle.Text = "Spawn de Veículo"
+    buttonSpawnVehicle.MouseButton1Click:Connect(function()
+        spawnVehicle()
+    end)
+    buttonSpawnVehicle.Parent = frame
+
+    local buttonSpawnHouse = Instance.new("TextButton")
+    buttonSpawnHouse.Size = UDim2.new(0, 250, 0, 40)
+    buttonSpawnHouse.Position = UDim2.new(0, 25, 0, 180)
+    buttonSpawnHouse.Text = "Spawn de Casa"
+    buttonSpawnHouse.MouseButton1Click:Connect(function()
+        spawnHouse()
+    end)
+    buttonSpawnHouse.Parent = frame
+
+    local buttonChangeTime = Instance.new("TextButton")
+    buttonChangeTime.Size = UDim2.new(0, 250, 0, 40)
+    buttonChangeTime.Position = UDim2.new(0, 25, 0, 240)
+    buttonChangeTime.Text = "Alterar Hora do Dia"
+    buttonChangeTime.MouseButton1Click:Connect(function()
+        changeTimeOfDay(18) -- Exemplo: 18h
+    end)
+    buttonChangeTime.Parent = frame
+end
+
+-- Função para teleportar o jogador
+local function teleportPlayer(destination)
+    if humanoid then
+        humanoid:MoveTo(destination)
+        print("Teleportando para: ", destination)
+    end
+end
+
+-- Função para spawnar um veículo aleatório
+local function spawnVehicle()
+    local vehicleName = vehicleTypes[math.random(1, #vehicleTypes)]
+    local vehicle = game.Workspace:WaitForChild(vehicleName):Clone()
+    vehicle.Parent = game.Workspace
+    vehicle:SetPrimaryPartCFrame(CFrame.new(vehicleSpawnLocation))
+    print("Veículo " .. vehicleName .. " spawnado na posição: ", vehicleSpawnLocation)
+end
+
+-- Função para spawnar uma casa aleatória
+local function spawnHouse()
+    local houseName = houseTypes[math.random(1, #houseTypes)]
+    local house = game.Workspace:WaitForChild(houseName):Clone()
+    house.Parent = game.Workspace
+    house:SetPrimaryPartCFrame(CFrame.new(houseSpawnLocation))
+    print("Casa " .. houseName .. " spawnada na posição: ", houseSpawnLocation)
+end
+
+-- Função para alterar a hora do dia
+local function changeTimeOfDay(hour)
+    game.Lighting.ClockTime = hour
+    print("Hora alterada para: " .. hour .. "h")
+end
+
+-- Função para esconder casa ou veículo
+local function hideHouseOrVehicle()
+    for _, obj in pairs(game.Workspace:GetChildren()) do
+        if obj.Name == "House" or obj.Name == "Carro" then
+            obj:Destroy()
+            print("Objeto ocultado: ", obj.Name)
+        end
+    end
+end
+
+-- Função para andar automaticamente até um destino
+local function walkAutomatically(destination)
+    while (character.PrimaryPart.Position - destination).Magnitude > 2 do
+        humanoid:MoveTo(destination)
+        wait(1)
+    end
+    print("Chegou ao destino!")
+end
+
+-- Ativar o menu de GUI
+createGUI()
+
+-- Exemplo de uso
+teleportPlayer(teleportDestination)
+spawnVehicle()
+spawnHouse()
+changeTimeOfDay(18)
+hideHouseOrVehicle()
